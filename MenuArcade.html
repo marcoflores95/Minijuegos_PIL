@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Menú Arcade PIL</title>
+  <style>
+    :root {
+      --bg-purple: #6b52da;
+      --bg-dot: #583ec7;
+      --text-dark: #11131a;
+      --text-light: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text-light);
+      /* Patrón punteado arcade igual al mockup */
+      background-color: var(--bg-purple);
+      background-image: radial-gradient(var(--bg-dot) 1.6px, transparent 1.6px);
+      background-size: 10px 10px;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Botón Home Superior Izquierdo */
+    .btn-home {
+      position: fixed;
+      top: 22px;
+      left: 26px;
+      width: 58px;
+      height: 58px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      z-index: 50;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn-home img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
+    }
+
+    .btn-home:hover {
+      transform: scale(1.08);
+    }
+
+    .btn-home:active {
+      transform: scale(0.95);
+    }
+
+    /* Contenedor Principal */
+    .arcade-wrapper {
+      width: 100%;
+      max-width: 1280px;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 24px 36px 32px;
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      grid-template-rows: auto 1fr;
+      gap: 12px 40px;
+      align-items: center;
+    }
+
+    /* Cabecera Logo Arcade PIL */
+    .arcade-header {
+      grid-column: 2 / 3;
+      grid-row: 1 / 2;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding-top: 4px;
+    }
+
+    .arcade-logo {
+      width: min(440px, 85%);
+      height: auto;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.35));
+      animation: floatLogo 3.5s ease-in-out infinite;
+    }
+
+    @keyframes floatLogo {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    /* Columna Izquierda: Tarjeta de Datos + Puntaje Total */
+    .left-panel {
+      grid-column: 1 / 2;
+      grid-row: 1 / 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding-top: 56px;
+    }
+
+    .info-card-container {
+      position: relative;
+      width: 315px;
+      aspect-ratio: 446 / 573;
+      display: flex;
+      flex-direction: column;
+      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.32));
+    }
+
+    .info-card-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .info-card-content {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 8.5% 9.5% 6.5%;
+    }
+
+    /* Mitad Superior (Gris azulado): Título y Descripción */
+    .game-summary {
+      height: 43.5%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 6px 10px;
+    }
+
+    .game-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--text-dark);
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+
+    .game-desc {
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: #1c202b;
+      line-height: 1.3;
+    }
+
+    /* Mitad Inferior (Morada): Dificultad y Récords */
+    .game-stats {
+      height: 36.5%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 4px 12px;
+      gap: 8px;
+    }
+
+    .difficulty-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .difficulty-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 2px;
+    }
+
+    .gems-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .gem-icon {
+      width: 22px;
+      height: 26px;
+      object-fit: contain;
+      transition: transform 0.2s ease;
+    }
+
+    .difficulty-text {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #ffffff;
+      margin-left: 4px;
+    }
+
+    .records-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 2px;
+    }
+
+    .record-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.85rem;
+      color: #ffffff;
+    }
+
+    .record-item span:first-child {
+      font-weight: 600;
+      opacity: 0.95;
+    }
+
+    .record-value {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    /* Botón Jugar */
+    .play-btn-wrapper {
+      height: 15%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding-top: 4px;
+    }
+
+    .btn-play {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      width: 195px;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn-play img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .btn-play:hover {
+      transform: scale(1.06);
+      filter: brightness(1.06);
+    }
+
+    .btn-play:active {
+      transform: scale(0.96);
+    }
+
+    /* Barra Puntaje Total */
+    .total-score-box {
+      position: relative;
+      width: 315px;
+      aspect-ratio: 750 / 160;
+      display: flex;
+      align-items: center;
+      padding-left: 20px;
+      padding-right: 78px;
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.3));
+    }
+
+    .total-score-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .total-score-text {
+      position: relative;
+      z-index: 2;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    /* Columna Derecha: Carrusel 3D Dinámico + Flechas */
+    .carousel-section {
+      grid-column: 2 / 3;
+      grid-row: 2 / 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+    }
+
+    .carousel-stage {
+      position: relative;
+      width: 100%;
+      max-width: 680px;
+      height: 360px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .carousel-card {
+      position: absolute;
+      width: 245px;
+      cursor: pointer;
+      transition: all 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.38));
+    }
+
+    .carousel-card img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Posiciones del Carrusel */
+    .carousel-card.is-center {
+      transform: translateX(0) scale(1.06);
+      z-index: 20;
+      opacity: 1;
+    }
+
+    .carousel-card.is-center:hover {
+      transform: translateX(0) scale(1.09);
+    }
+
+    .carousel-card.is-left {
+      transform: translateX(-185px) scale(0.84);
+      z-index: 10;
+      opacity: 0.94;
+    }
+
+    .carousel-card.is-left:hover {
+      transform: translateX(-192px) scale(0.88);
+      opacity: 1;
+    }
+
+    .carousel-card.is-right {
+      transform: translateX(185px) scale(0.84);
+      z-index: 10;
+      opacity: 0.94;
+    }
+
+    .carousel-card.is-right:hover {
+      transform: translateX(192px) scale(0.88);
+      opacity: 1;
+    }
+
+    /* Controles de Navegación (Flechas Pixel Art) */
+    .carousel-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      z-index: 25;
+    }
+
+    .nav-arrow {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      width: 58px;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .nav-arrow img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.35));
+    }
+
+    .nav-arrow:hover {
+      transform: scale(1.14);
+    }
+
+    .nav-arrow:active {
+      transform: scale(0.92);
+    }
+
+    /* Animación suave al cambiar texto */
+    .fade-update {
+      animation: fadePop 0.25s ease;
+    }
+
+    @keyframes fadePop {
+      0% { opacity: 0.35; transform: translateY(3px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ================= RESPONSIVE ================= */
+    @media (max-width: 1024px) {
+      .arcade-wrapper {
+        grid-template-columns: 300px 1fr;
+        gap: 10px 20px;
+        padding: 20px;
+      }
+
+      .info-card-container,
+      .total-score-box {
+        width: 285px;
+      }
+
+      .carousel-card {
+        width: 215px;
+      }
+
+      .carousel-card.is-left {
+        transform: translateX(-145px) scale(0.82);
+      }
+
+      .carousel-card.is-right {
+        transform: translateX(145px) scale(0.82);
+      }
+    }
+
+    @media (max-width: 820px) {
+      .btn-home {
+        top: 14px;
+        left: 14px;
+        width: 48px;
+        height: 48px;
+      }
+
+      .arcade-wrapper {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 64px 16px 36px;
+        gap: 18px;
+      }
+
+      .arcade-header {
+        order: 1;
+        width: 100%;
+      }
+
+      .arcade-logo {
+        width: min(340px, 82%);
+      }
+
+      .carousel-section {
+        order: 2;
+        width: 100%;
+      }
+
+      .carousel-stage {
+        height: 300px;
+      }
+
+      .carousel-card {
+        width: 195px;
+      }
+
+      .carousel-card.is-left {
+        transform: translateX(-115px) scale(0.8);
+      }
+
+      .carousel-card.is-right {
+        transform: translateX(115px) scale(0.8);
+      }
+
+      .left-panel {
+        order: 3;
+        padding-top: 6px;
+        width: 100%;
+      }
+
+      .info-card-container,
+      .total-score-box {
+        width: min(320px, 92vw);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Botón Inicio -->
+  <button class="btn-home" id="btnHome" title="Volver al inicio" aria-label="Volver al inicio">
+    <img src="img/Btn_Home.png" alt="Inicio" />
+  </button>
+
+  <main class="arcade-wrapper">
+    <!-- Título Arcade PIL -->
+    <header class="arcade-header">
+      <img src="img/Titulo_v1.png" alt="Arcade PIL" class="arcade-logo" />
+    </header>
+
+    <!-- Panel Izquierdo: Ficha del juego seleccionado y Puntaje Total -->
+    <section class="left-panel" aria-label="Información del minijuego">
+      <div class="info-card-container">
+        <img src="img/Tarjeta_Datos.png" alt="" class="info-card-bg" />
+
+        <div class="info-card-content" id="infoCardContent">
+          <!-- Mitad Superior: Título y Descripción -->
+          <div class="game-summary">
+            <h1 class="game-title" id="gameTitle">Consecuencias de libros</h1>
+            <p class="game-desc" id="gameDesc">¡Pon a prueba tu agilidad mental y física!</p>
+          </div>
+
+          <!-- Mitad Inferior: Dificultad y Récords -->
+          <div class="game-stats">
+            <span class="difficulty-label">Dificultad:</span>
+            <div class="difficulty-row">
+              <div class="gems-group" id="gemsContainer"></div>
+              <span class="difficulty-text" id="difficultyText">Difícil</span>
+            </div>
+
+            <div class="records-list">
+              <div class="record-item">
+                <span>Record personal:</span>
+                <span class="record-value" id="personalRecord">3,100</span>
+              </div>
+              <div class="record-item">
+                <span>Mayor Record:</span>
+                <span class="record-value" id="globalRecord">5,100</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Botón Jugar -->
+          <div class="play-btn-wrapper">
+            <button class="btn-play" id="btnPlay" aria-label="Jugar minijuego seleccionado">
+              <img src="img/Btn_Jugar.png" alt="Jugar" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Indicador de Puntaje Total -->
+      <div class="total-score-box" aria-label="Puntaje total acumulado">
+        <img src="img/Puntaje.png" alt="" class="total-score-bg" />
+        <span class="total-score-text">Puntaje total: <span id="totalScoreValue">13,300</span></span>
+      </div>
+    </section>
+
+    <!-- Panel Derecho: Carrusel de Cartas + Controles -->
+    <section class="carousel-section" aria-label="Selector de minijuegos">
+      <div class="carousel-stage" id="carouselStage">
+        <!-- Las cartas se renderizan dinámicamente desde JS -->
+      </div>
+
+      <div class="carousel-controls">
+        <button class="nav-arrow" id="btnPrev" title="Anterior" aria-label="Minijuego anterior">
+          <img src="img/Btn_FlechaSeleccion.png" alt="Anterior" />
+        </button>
+        <button class="nav-arrow" id="btnNext" title="Siguiente" aria-label="Siguiente minijuego">
+          <img src="img/Btn_FlechaDesplazamiento.png" alt="Siguiente" />
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /**
+     * Catálogo de minijuegos del Menú Arcade PIL.
+     * Nota sobre gemas según insumos:
+     * - Fácil   -> Gemma_Azul.png (1 gema activa + 2 Gemma_Cero.png)
+     * - Normal  -> Gemma_Verde.png (2 gemas activas + 1 Gemma_Cero.png)
+     * - Difícil -> Gemma_Rojo.png (3 gemas activas)
+     */
+    const MINIGAMES = [
+      {
+        id: 'atrapa-cuento',
+        title: 'Atrapa el cuento',
+        description: '¡Demuestra tus reflejos atrapando las historias correctas antes de que caigan!',
+        cardImage: 'img/Carta_Dificil.png',
+        difficultyLabel: 'Difícil',
+        difficultyLevel: 3,
+        gemImage: 'img/Gemma_Rojo.png',
+        personalRecord: 4800,
+        globalRecord: 6400,
+        url: 'juegos/atrapa-el-cuento/index.html'
+      },
+      {
+        id: 'consecuencias-libros',
+        title: 'Consecuencias de libros',
+        description: '¡Pon a prueba tu agilidad mental y física!',
+        cardImage: 'img/Carta_Normal.png',
+        difficultyLabel: 'Normal',
+        difficultyLevel: 2,
+        gemImage: 'img/Gemma_Verde.png',
+        personalRecord: 3100,
+        globalRecord: 5100,
+        url: 'juegos/consecuencias-de-libros/index.html'
+      },
+      {
+        id: 'lectometro',
+        title: 'Lectómetro',
+        description: '¡Mide tu velocidad y comprensión lectora contra el reloj!',
+        cardImage: 'img/Carta_Facil.png',
+        difficultyLabel: 'Fácil',
+        difficultyLevel: 1,
+        gemImage: 'img/Gemma_Azul.png',
+        personalRecord: 5400,
+        globalRecord: 7200,
+        url: 'juegos/lectometro/index.html'
+      }
+    ];
+
+    // Inicia en índice 1 ("Consecuencias de libros") igual que en el resultado deseado
+    let activeIndex = 1;
+
+    // Referencias DOM
+    const carouselStage = document.getElementById('carouselStage');
+    const gameTitleEl = document.getElementById('gameTitle');
+    const gameDescEl = document.getElementById('gameDesc');
+    const gemsContainerEl = document.getElementById('gemsContainer');
+    const difficultyTextEl = document.getElementById('difficultyText');
+    const personalRecordEl = document.getElementById('personalRecord');
+    const globalRecordEl = document.getElementById('globalRecord');
+    const totalScoreValueEl = document.getElementById('totalScoreValue');
+
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+    const btnPlay = document.getElementById('btnPlay');
+    const btnHome = document.getElementById('btnHome');
+
+    // Formateador de números con comas (ej. 13,300)
+    const formatNumber = (num) => Number(num).toLocaleString('en-US');
+
+    // Calcula la suma de récords personales como puntaje total acumulado
+    function updateTotalScore() {
+      const total = MINIGAMES.reduce((acc, game) => acc + game.personalRecord, 0);
+      totalScoreValueEl.textContent = formatNumber(total);
+    }
+
+    // Construye las cartas en el escenario
+    function initCarousel() {
+      carouselStage.innerHTML = '';
+      MINIGAMES.forEach((game, index) => {
+        const card = document.createElement('div');
+        card.className = 'carousel-card';
+        card.dataset.index = index;
+        card.innerHTML = `<img src="${game.cardImage}" alt="${game.title}" draggable="false" />`;
+
+        // Permite seleccionar directamente haciendo clic en las cartas laterales
+        card.addEventListener('click', () => {
+          if (index !== activeIndex) {
+            activeIndex = index;
+            renderUI();
+          } else {
+            launchSelectedGame();
+          }
+        });
+
+        carouselStage.appendChild(card);
+      });
+    }
+
+    // Actualiza posiciones del carrusel y panel de información izquierdo
+    function renderUI() {
+      const total = MINIGAMES.length;
+      const leftIndex = (activeIndex - 1 + total) % total;
+      const rightIndex = (activeIndex + 1) % total;
+
+      const cards = carouselStage.querySelectorAll('.carousel-card');
+      cards.forEach((card, idx) => {
+        card.classList.remove('is-center', 'is-left', 'is-right');
+        if (idx === activeIndex) {
+          card.classList.add('is-center');
+        } else if (idx === leftIndex) {
+          card.classList.add('is-left');
+        } else if (idx === rightIndex) {
+          card.classList.add('is-right');
+        }
+      });
+
+      // Actualizar datos de la tarjeta izquierda
+      const current = MINIGAMES[activeIndex];
+      gameTitleEl.textContent = current.title;
+      gameDescEl.textContent = current.description;
+      difficultyTextEl.textContent = current.difficultyLabel;
+      personalRecordEl.textContent = formatNumber(current.personalRecord);
+      globalRecordEl.textContent = formatNumber(current.globalRecord);
+
+      // Renderizar las 3 gemas de dificultad
+      gemsContainerEl.innerHTML = '';
+      for (let i = 1; i <= 3; i++) {
+        const gemImg = document.createElement('img');
+        gemImg.className = 'gem-icon';
+        gemImg.src = i <= current.difficultyLevel ? current.gemImage : 'img/Gemma_Cero.png';
+        gemImg.alt = i <= current.difficultyLevel ? current.difficultyLabel : 'Sin nivel';
+        gemsContainerEl.appendChild(gemImg);
+      }
+
+      // Reiniciar micro-animación de actualización
+      [gameTitleEl, gameDescEl, personalRecordEl, globalRecordEl].forEach((el) => {
+        el.classList.remove('fade-update');
+        void el.offsetWidth;
+        el.classList.add('fade-update');
+      });
+    }
+
+    function goPrev() {
+      activeIndex = (activeIndex - 1 + MINIGAMES.length) % MINIGAMES.length;
+      renderUI();
+    }
+
+    function goNext() {
+      activeIndex = (activeIndex + 1) % MINIGAMES.length;
+      renderUI();
+    }
+
+    function launchSelectedGame() {
+      const selectedGame = MINIGAMES[activeIndex];
+      window.location.href = selectedGame.url;
+    }
+
+    // Eventos de botones
+    btnPrev.addEventListener('click', goPrev);
+    btnNext.addEventListener('click', goNext);
+    btnPlay.addEventListener('click', launchSelectedGame);
+    btnHome.addEventListener('click', () => {
+      window.location.href = '../index.html';
+    });
+
+    // Navegación con teclado (Flechas izquierda/derecha y Enter)
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') goPrev();
+      if (e.key === 'ArrowRight') goNext();
+      if (e.key === 'Enter') launchSelectedGame();
+    });
+
+    // Soporte táctil (Swipe en móviles/tablets)
+    let touchStartX = 0;
+    carouselStage.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    carouselStage.addEventListener('touchend', (e) => {
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diff) > 40) {
+        diff > 0 ? goPrev() : goNext();
+      }
+    }, { passive: true });
+
+    // Inicialización
+    initCarousel();
+    updateTotalScore();
+    renderUI();
+  </script>
+</body>
+</html>
